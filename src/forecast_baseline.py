@@ -1,3 +1,4 @@
+from mlflow_tracking import log_run
 from pathlib import Path
 import duckdb
 import pandas as pd
@@ -68,3 +69,22 @@ print("Rows:", len(forecast))
 print("Missing values:", forecast.isna().sum().sum())
 print("Negative forecasts:", (forecast["forecast_opened"] < 0).sum())
 print("Output:", OUTPUT_PATH)
+
+# AUTOMATIC MLFLOW LOGGING
+log_run(
+    run_name="baseline_14_day_forecast",
+    params={
+        "model": "seasonal_naive",
+        "method": "same_weekday_previous_week",
+        "forecast_horizon_days": 14,
+        "forecast_start": str(forecast["forecast_date"].min()),
+        "forecast_end": str(forecast["forecast_date"].max())
+    },
+    metrics={
+        "forecast_rows": len(forecast),
+        "forecast_total": float(forecast["forecast_opened"].sum()),
+        "site_groups": int(forecast["site_id"].nunique()),
+        "category_groups": int(forecast["category_id"].nunique())
+    },
+    artifact_paths=[OUTPUT_PATH]
+)

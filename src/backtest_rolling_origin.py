@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+from mlflow_tracking import log_run
+from pathlib import Path
 import duckdb
 import pandas as pd
 import numpy as np
@@ -218,3 +219,48 @@ print("Missing values:", result[[
 print("Future-data leakage:", (result["baseline_date"] > result["origin_date"]).any())
 
 print("\nOUTPUT FILES SAVED IN:", OUT)
+
+
+# AUTOMATIC MLFLOW LOGGING
+for fold_number, fold_data in result.groupby("fold"):
+    log_run(
+        run_name=f"rolling_origin_fold_{int(fold_number)}",
+        params={
+            "model": "seasonal_naive",
+            "method": "fixed_origin_weekly_repeat",
+            "forecast_horizon_days": 14,
+            "fold": int(fold_number),
+            "origin_date": str(fold_data["origin_date"].min().date())
+        },
+        metrics={
+            "MAE": float(fold_data["absolute_error"].mean()),
+            "RMSE": float(np.sqrt(fold_data["squared_error"].mean())),
+            "actual_total": float(fold_data["actual_opened"].sum()),
+            "forecast_total": float(fold_data["forecast_opened"].sum()),
+            "records": len(fold_data)
+        }
+    )
+
+log_run(
+    run_name="rolling_origin_overall",
+    params={
+        "model": "seasonal_naive",
+        "method": "fixed_origin_weekly_repeat",
+        "forecast_horizon_days": 14,
+        "number_of_folds": int(result["fold"].nunique())
+    },
+    metrics={
+        "MAE": float(result["absolute_error"].mean()),
+        "RMSE": float(np.sqrt(result["squared_error"].mean())),
+        "actual_total": float(result["actual_opened"].sum()),
+        "forecast_total": float(result["forecast_opened"].sum()),
+        "records": len(result)
+    },
+    artifact_paths=[
+        OUT / "rolling_origin_backtest_detail.csv",
+        OUT / "rolling_origin_backtest_by_fold.csv",
+        OUT / "rolling_origin_backtest_by_site.csv",
+        OUT / "rolling_origin_backtest_by_category.csv",
+        OUT / "rolling_origin_backtest_overall.csv"
+    ]
+)
