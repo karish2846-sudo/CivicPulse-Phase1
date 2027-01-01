@@ -1,58 +1,31 @@
-# CivicPulse – Design Update v2
+CivicPulse Release 2.0 – Design Update v2
 
-**Project:** CivicPulse – Service Analytics Platform  
-**Release:** 2.0  
-**Date:** 30 December 2026
+1. Volume Forecast
 
-## 1. Volume Forecast
+We will forecast service requests for the next 14 days, separately for each site and complaint group. Forecasts are estimates, not guaranteed counts.
 
-In Release 2.0, I worked on creating a 14-day forecast of service requests for the 21 sites.
+2. Resolution-Time Model
 
-The forecast covers 1 November to 14 November 2026. It uses past service request data from November 2025 to October 2026.
+The model will predict closure time using only information available when a request is created. It will show a lower and upper estimate with a 90% prediction interval.
 
-I used a baseline method to estimate the number of requests for each site and priority (P1, P2 and P3).
+Priority will follow BRD rules:
 
-The forecast contains 882 records. I also checked the output to make sure there are no missing values, negative forecasts or duplicate records.
+- P1: Lift, flooding, power failure and fire alarm.
+- P2: Plumbing, electrical and intercom.
+- P3: Carpentry, painting, pest control and others.
 
-The baseline testing gave an overall MAE of approximately 0.716 requests. This is an initial result, and the forecasting method can be improved further.
+For P1, we will report completion only because response time is not recorded.
 
-## 2. Resolution-Time Model
+3. Out of Scope
 
-The next part of the project is to work on a model that can estimate how much time a service request may take to complete.
+Weather features, technician scheduling, automatic decisions, personal resident details and unapproved external data are excluded. Penalty figures remain estimates until site contracts are confirmed.
 
-The model will use past completed requests to understand resolution patterns.
+4. Validation
 
-Some details that may be useful for this model are:
+We will check forecast accuracy by site and complaint group. Model predictions and the 90% interval will be checked against actual completion times. Data privacy will also be reviewed.
 
-- Site where the request was raised.
-- Type of service request.
-- Priority of the request.
-- Date and time when the request was raised.
-- Day of the week.
+5. Approval Status
 
-The model will try to estimate the expected resolution time in hours.
+Design Update v2 has been reviewed and confirmed by the client. Sections 1–4 are approved. Development will proceed according to the confirmed scope and requirements.
 
-I will use historical data to test the model and compare its predictions with actual completion times. I will also check how well it performs for different priorities.
-
-This model is part of the planned work and has not been developed or tested yet.
-
-## 3. Out of Scope
-
-For this release, I will not include the following:
-
-- Weather information, because its use has not been agreed with the client.
-- Technician scheduling or automatic assignment.
-- Personal details such as resident names and mobile numbers.
-- Data from external sources without approval.
-- Automatic decisions based only on model predictions.
-- Final penalty calculations until the contract details are confirmed.
-
-Any new features will be considered only after proper review.
-
-## Review Status
-
-The design update has been prepared and checked as part of the project work.
-
-**Document status:** Prepared  
-**Self-review:** Completed  
-**Mentor/client approval:** Pending
+Status: Client Approved
